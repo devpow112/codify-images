@@ -65,7 +65,7 @@
     "npm-run-all": "^4",
     "nyc": "^18",
     "rimraf": "^6",
-    "semantic-release": "^25",
+    "semantic-release": "^26",
     "sinon": "^22",
     "sort-package-json": "^4"
   },
