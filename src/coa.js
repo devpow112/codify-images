@@ -94,7 +94,7 @@ const generate = options => {
 
   output += generateEnd(options);
 
-  const outputPath = resolve(options.output, 'images.js');
+  const outputPath = resolve(options.output, `images.${options.extension}`);
 
   writeOutput(outputPath, output, options);
   logEnd(`exports generated (${outputPath})`);
@@ -164,6 +164,11 @@ export const setUpProgram = program => {
       },
       6
     )
+    .addOption(
+      new Option('--extension <extension>', 'output file extension')
+        .choices(['js', 'cjs', 'mjs'])
+        .default('js')
+    )
     .option(
       '-c, --indent-count <count>',
       'number of indent elements to output',
@@ -190,6 +195,13 @@ export const setUpProgram = program => {
       }
 
       try {
+        if (opts.extension !== 'js' &&
+          opts.extension !== (opts.es === 5 ? 'cjs' : 'mjs')) {
+          throw new InvalidArgumentError(
+            'Output extension must match the ES version.'
+          );
+        }
+
         generate({ input, ...opts });
       } catch (err) {
         logError(err.message);

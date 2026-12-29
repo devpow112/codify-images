@@ -78,6 +78,7 @@ Options:
   -d, --double-quotes         Use double quotes for output instead of single quotes (default: false)
   -o, --output <path>         path to write generated files (default: "generated")
   -e, --es <version>          version of ESM to generate (default: 6)
+  --extension <extension>     output file extension (choices: "js", "cjs", "mjs", default: "js")
   -c, --indent-count <count>  number of indent elements to output (default: 1)
   -B, --no-banner             do not include banner comment at top of generated file
   -t, --indent-type <type>    type of indent to output (choices: "tab", "space", default: "tab")
@@ -85,6 +86,11 @@ Options:
                               (choices: "base64", "uri", "mini", "mini-srcset", default: "base64")
   -h, --help                  display help for command
 ```
+
+The default output remains `images.js`. Use `--es 5 --extension cjs` to
+generate CommonJS as `images.cjs`, or `--es 6 --extension mjs` to generate
+ES modules as `images.mjs`. Explicit module extensions must match the ES
+version.
 
 ## Development
 

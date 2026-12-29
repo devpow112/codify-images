@@ -104,7 +104,9 @@ const validate = async options => {
   options.doubleQuotes = options.doubleQuotes ?? false;
   options.indentType = options.indentType ?? 'tab';
 
-  const outputFilePath = resolve(options.output, 'images.js');
+  const outputFilePath = resolve(
+    options.output, `images.${options.extension ?? 'js'}`
+  );
   let fileData = await readFile(outputFilePath);
 
   fileData = fileData.toString().split('\n');
@@ -198,6 +200,22 @@ describe('coa', function() {
       await validate(options);
     });
 
+    describe('with explicit output extensions', () => {
+      for (const [es, extension] of [[5, 'cjs'], [6, 'mjs']]) {
+        it(`with explicit ${extension} output`, async () => {
+          const options = {
+            output: `explicit-${extension}`,
+            args: ['--extension', extension, '--es', es],
+            es,
+            extension
+          };
+
+          await execute(options);
+          await validate(options);
+        });
+      }
+    });
+
     describe('with options', () => {
       for (const option of testCLIOptions) {
         it(option.argsString, async () => {
@@ -209,6 +227,27 @@ describe('coa', function() {
   });
 
   describe('errors', () => {
+    describe('with bad output extension', () => {
+      for (const [es, extension] of [[5, 'mjs'], [6, 'cjs'], [6, '../js']]) {
+        it(`${extension} with ES ${es}`, async () => {
+          const options = {
+            output: 'invalid-extension',
+            args: ['--es', es, '--extension', extension]
+          };
+
+          try {
+            await execute(options);
+          } catch (err) {
+            expect(err).to.be.instanceOf(InvalidArgumentError);
+
+            return;
+          }
+
+          throw new Error('failed');
+        });
+      }
+    });
+
     describe('with bad input path', () => {
       for (const input of testInputs) {
         it(input.path, async () => {
