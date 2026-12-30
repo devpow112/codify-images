@@ -69,6 +69,24 @@ const images = {
   reserved word. If not supplied, or if the returned name is invalid, a
   `DuplicateNameError` is thrown. The CLI always throws on duplicate names.
 
+#### Errors
+
+The error classes thrown by the library (`DuplicateNameError`,
+`InvalidPathError`, `InvalidSvgModeError` and `UnsupportedTypeError`) are
+exported so they can be checked with `instanceof`.
+
+```js
+import { codifyImages, UnsupportedTypeError } from 'codify-images';
+
+try {
+  await codifyImages('path/to/assets', { ignoreUnsupportedTypes: false });
+} catch (err) {
+  if (err instanceof UnsupportedTypeError) {
+    // handle unsupported file
+  }
+}
+```
+
 ### CLI
 
 Below is the output of `codify-images --help`.

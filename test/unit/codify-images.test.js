@@ -1,3 +1,4 @@
+import * as codify from '../../src/codify-images.js';
 import * as errors from '../../src/errors.js';
 import {
   assetsPath,
@@ -140,5 +141,11 @@ describe('codify-images', () => {
 
       assert.deepEqual(Object.keys(images), expectedKeys);
     });
+  });
+
+  it('exports errors', () => {
+    for (const [name, error] of Object.entries(errors)) {
+      assert.equal(codify[name], error);
+    }
   });
 });
