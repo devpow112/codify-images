@@ -60,7 +60,11 @@ const validate = async options => {
   assert.equal(fileData.pop(), '');
 
   if (banner) {
-    assert.equal(fileData.shift(), '// auto-generated');
+    const expectedBanner = options.expectedBanner ?? ['// auto-generated'];
+
+    for (const line of expectedBanner) {
+      assert.equal(fileData.shift(), line);
+    }
   }
 
   if (es === 6) {
@@ -130,6 +134,93 @@ describe('coa', () => {
       for (const option of testCLIOptions) {
         it(option.argsString, async () => {
           await generate(option);
+        });
+      }
+    });
+
+    describe('with custom banner', () => {
+      const bannerCases = [{
+        name: 'plain single line',
+        args: ['--banner', 'custom banner'],
+        expectedBanner: ['// custom banner']
+      }, {
+        name: 'short option',
+        args: ['-b', 'short banner'],
+        expectedBanner: ['// short banner']
+      }, {
+        name: 'existing line comment',
+        args: ['--banner', '// custom comment'],
+        expectedBanner: ['// custom comment']
+      }, {
+        name: 'block comment',
+        args: ['--banner', '/* custom block */'],
+        expectedBanner: ['/* custom block */']
+      }, {
+        name: 'multi-line plain text',
+        args: ['--banner', 'line 1\nline 2'],
+        expectedBanner: ['// line 1', '// line 2']
+      }, {
+        name: 'multi-line CRLF',
+        args: ['--banner', 'line 1\r\nline 2'],
+        expectedBanner: ['// line 1', '// line 2']
+      }, {
+        name: 'multi-line lone CR',
+        args: ['--banner', 'line 1\rthrow new Error()'],
+        expectedBanner: ['// line 1', '// throw new Error()']
+      }, {
+        name: 'multi-line line separator',
+        args: ['--banner', 'line 1\u2028throw new Error()'],
+        expectedBanner: ['// line 1', '// throw new Error()']
+      }, {
+        name: 'multi-line paragraph separator',
+        args: ['--banner', 'line 1\u2029throw new Error()'],
+        expectedBanner: ['// line 1', '// throw new Error()']
+      }, {
+        name: 'multi-line mixed comments',
+        args: ['--banner', '// line 1\nline 2'],
+        expectedBanner: ['// line 1', '// line 2']
+      }, {
+        name: 'multi-line block comment',
+        args: ['--banner', '/*\n * line 1\n * line 2\n */'],
+        expectedBanner: ['/*', ' * line 1', ' * line 2', ' */']
+      }, {
+        name: 'short slash-star-slash',
+        args: ['--banner', '/*/'],
+        expectedBanner: ['// /*/']
+      }, {
+        name: 'unclosed block comment',
+        args: ['--banner', '/* unclosed'],
+        expectedBanner: ['// /* unclosed']
+      }, {
+        name: 'multiple block comment delimiters',
+        args: ['--banner', '/* a */ /* b */'],
+        expectedBanner: ['// /* a */ /* b */']
+      }, {
+        name: 'with ES 5',
+        args: ['--es', 5, '--banner', 'custom es5'],
+        es: 5,
+        expectedBanner: ['// custom es5']
+      }, {
+        name: 'overridden by --no-banner',
+        args: ['--banner', 'custom banner', '--no-banner'],
+        banner: false
+      }, {
+        name: 'overriding --no-banner',
+        args: ['--no-banner', '--banner', 'custom banner'],
+        expectedBanner: ['// custom banner']
+      }];
+
+      for (const bannerCase of bannerCases) {
+        it(bannerCase.name, async () => {
+          const slug = bannerCase.name.replaceAll(/\s+/g, '-');
+
+          await generate({
+            output: `banner-${slug}`,
+            args: [...bannerCase.args],
+            es: bannerCase.es,
+            banner: bannerCase.banner,
+            expectedBanner: bannerCase.expectedBanner
+          });
         });
       }
     });

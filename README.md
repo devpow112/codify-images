@@ -80,6 +80,7 @@ Options:
   -e, --es <version>          version of ESM to generate (default: 6)
   --extension <extension>     output file extension (choices: "js", "cjs", "mjs", default: "js")
   -c, --indent-count <count>  number of indent elements to output (default: 1)
+  -b, --banner <comment>      banner comment to include at top of generated file (default: "auto-generated")
   -B, --no-banner             do not include banner comment at top of generated file
   -t, --indent-type <type>    type of indent to output (choices: "tab", "space", default: "tab")
   -s, --svg-mode <mode>       output mode to use for SVG images
