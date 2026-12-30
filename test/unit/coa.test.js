@@ -1,7 +1,7 @@
 import * as expectedImages from '../assets/images.js';
 import { Command, InvalidArgumentError } from 'commander';
 import { readFile, rm } from 'fs/promises';
-import { expect } from 'chai';
+import assert from 'node:assert/strict';
 import { resolve } from 'path';
 import { setUpProgram } from '../../src/coa.js';
 
@@ -13,7 +13,7 @@ const excludeKeys = [
 ];
 const expectedKeys = [...Object.keys(expectedImages), 'testSvg'].filter(
   e => !excludeKeys.includes(e)
-);
+).sort();
 
 const testCLIOptions = [];
 
@@ -111,10 +111,10 @@ const validate = async options => {
 
   fileData = fileData.toString().split('\n');
 
-  expect(fileData.pop()).to.eq('');
+  assert.equal(fileData.pop(), '');
 
   if (options.banner) {
-    expect(fileData.shift()).to.eq('// auto-generated');
+    assert.equal(fileData.shift(), '// auto-generated');
   }
 
   const quoteType = options.doubleQuotes ? '"' : '\'';
@@ -125,11 +125,11 @@ const validate = async options => {
     );
 
     for (const line of fileData) {
-      expect(line).to.match(regex);
+      assert.match(line, regex);
     }
   } else {
-    expect(fileData.shift()).to.eq('module.exports = {');
-    expect(fileData.pop()).to.eq('};');
+    assert.equal(fileData.shift(), 'module.exports = {');
+    assert.equal(fileData.pop(), '};');
 
     const indent = options.indentType === 'tab' ? '\t' : ' ';
     const regex = new RegExp(
@@ -137,35 +137,38 @@ const validate = async options => {
     );
 
     for (const line of fileData) {
-      expect(line).to.match(regex);
+      assert.match(line, regex);
     }
   }
 
   let images = await import(outputFilePath);
 
-  expect(images).to.be.an('object');
+  assert.equal(typeof images, 'object');
 
   if (options.es === 5) {
-    expect(images).to.have.deep.keys([...expectedKeys, 'default']);
+    assert.deepEqual(
+      Object.keys(images).sort(),
+      [...expectedKeys, 'default'].sort()
+    );
 
     images = images.default;
   }
 
-  expect(images).to.have.deep.keys(expectedKeys);
+  assert.deepEqual(Object.keys(images).sort(), expectedKeys);
 
   for (const expectedKey of expectedKeys) {
     if (expectedKey === 'testSvg') {
       if (options.svgMode === 'uri') {
-        expect(images[expectedKey]).to.eql(expectedImages.testSvgUri);
+        assert.equal(images[expectedKey], expectedImages.testSvgUri);
       } else if (options.svgMode === 'mini') {
-        expect(images[expectedKey]).to.eql(expectedImages.testSvgMini);
+        assert.equal(images[expectedKey], expectedImages.testSvgMini);
       } else if (options.svgMode === 'mini-srcset') {
-        expect(images[expectedKey]).to.eql(expectedImages.testSvgMiniSrcset);
+        assert.equal(images[expectedKey], expectedImages.testSvgMiniSrcset);
       } else {
-        expect(images[expectedKey]).to.eql(expectedImages.testSvgBase64);
+        assert.equal(images[expectedKey], expectedImages.testSvgBase64);
       }
     } else {
-      expect(images[expectedKey]).to.eql(expectedImages[expectedKey]);
+      assert.equal(images[expectedKey], expectedImages[expectedKey]);
     }
   }
 };
@@ -235,15 +238,7 @@ describe('coa', function() {
             args: ['--es', es, '--extension', extension]
           };
 
-          try {
-            await execute(options);
-          } catch (err) {
-            expect(err).to.be.instanceOf(InvalidArgumentError);
-
-            return;
-          }
-
-          throw new Error('failed');
+          await assert.rejects(execute(options), InvalidArgumentError);
         });
       }
     });
@@ -253,15 +248,7 @@ describe('coa', function() {
         it(input.path, async () => {
           const options = { input: input.path };
 
-          try {
-            await execute(options);
-          } catch (err) {
-            expect(err).to.be.instanceOf(input.type);
-
-            return;
-          }
-
-          throw new Error('failed');
+          await assert.rejects(execute(options), input.type);
         });
       }
     });
@@ -271,15 +258,7 @@ describe('coa', function() {
         it(`${indent || '[empty string]'}`, async () => {
           const options = { args: ['--indent-count', indent] };
 
-          try {
-            await execute(options);
-          } catch (err) {
-            expect(err).to.be.instanceOf(InvalidArgumentError);
-
-            return;
-          }
-
-          throw new Error('failed');
+          await assert.rejects(execute(options), InvalidArgumentError);
         });
       }
     });
@@ -289,15 +268,7 @@ describe('coa', function() {
         it(`${es || '[empty string]'}`, async () => {
           const options = { args: ['--es', es] };
 
-          try {
-            await execute(options);
-          } catch (err) {
-            expect(err).to.be.instanceOf(InvalidArgumentError);
-
-            return;
-          }
-
-          throw new Error('failed');
+          await assert.rejects(execute(options), InvalidArgumentError);
         });
       }
     });
