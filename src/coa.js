@@ -1,13 +1,11 @@
 import { name as cliName, version as cliVersion } from '../package.json';
 import { InvalidArgumentError, Option } from 'commander';
-import { statSync, writeFileSync } from 'fs';
+import { mkdirSync, statSync, writeFileSync } from 'fs';
 import chalk from 'chalk';
 import { codifyImagesSync } from './codify-images.js';
-import { mkdirp } from 'mkdirp';
 import { resolve } from 'path';
 
 const { blue, green, red, yellow } = chalk;
-const mkdirpSync = mkdirp.sync;
 
 const generateStart = options => {
   let output = options.banner === true ? '// auto-generated\n' : '';
@@ -40,7 +38,7 @@ const generateEnd = options => {
 };
 
 const writeOutput = (outputPath, output, options) => {
-  mkdirpSync(options.output);
+  mkdirSync(options.output, { recursive: true });
   writeFileSync(outputPath, output, { encoding: 'utf-8' });
 };
 
