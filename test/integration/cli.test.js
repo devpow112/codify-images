@@ -1,10 +1,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { assetsPath } from '../helpers.js';
-import { execFile } from 'child_process';
+import { execFile } from 'node:child_process';
 import packageJson from '../../package.json' with { type: 'json' };
-import { promisify } from 'util';
-import { resolve } from 'path';
+import { promisify } from 'node:util';
+import { resolve } from 'node:path';
 
 const cliPath = resolve(import.meta.dirname, '../../src/cli.js');
 const execFileAsync = promisify(execFile);

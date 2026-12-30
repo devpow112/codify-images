@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import { execute, silenceOutput } from '../helpers.js';
 import assert from 'node:assert/strict';
 import { InvalidArgumentError } from 'commander';
-import { resolve } from 'path';
+import { resolve } from 'node:path';
 
 const testInputs = [{
   path: '../../.github/',
