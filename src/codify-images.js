@@ -105,23 +105,22 @@ const processFiles = (path, files, options) => {
 };
 
 const sanitizeOptions = options => {
-  if (!isObject(options)) {
-    options = {};
-  }
+  const sanitized = isObject(options) ? { ...options } : {};
 
-  if (!Object.hasOwn(options, 'ignoreUnsupportedTypes')) {
-    options.ignoreUnsupportedTypes = true;
+  if (!Object.hasOwn(sanitized, 'ignoreUnsupportedTypes')) {
+    sanitized.ignoreUnsupportedTypes = true;
   } else {
-    options.ignoreUnsupportedTypes = options.ignoreUnsupportedTypes === true;
+    sanitized.ignoreUnsupportedTypes =
+      sanitized.ignoreUnsupportedTypes === true;
   }
 
-  if (!Object.hasOwn(options, 'svgMode')) {
-    options.svgMode = 'base64';
-  } else if (!svgModes.includes(options.svgMode)) {
-    throw new InvalidSvgModeError(options.svgMode);
+  if (!Object.hasOwn(sanitized, 'svgMode')) {
+    sanitized.svgMode = 'base64';
+  } else if (!svgModes.includes(sanitized.svgMode)) {
+    throw new InvalidSvgModeError(sanitized.svgMode);
   }
 
-  return options;
+  return sanitized;
 };
 
 export const codifyImagesSync = (path, options = {}) => {

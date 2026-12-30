@@ -64,6 +64,13 @@ describe('codify-images', () => {
     it('handles invalid options', async () => {
       verifyImages(await codifyImages(assetsPath, invalidOptions));
     });
+
+    it('does not modify options', async () => {
+      const options = { svgMode: 'uri' };
+
+      verifyImages(await codifyImages(assetsPath, options), 'uri');
+      assert.deepEqual(options, { svgMode: 'uri' });
+    });
   });
 
   describe('sync', () => {
@@ -113,6 +120,13 @@ describe('codify-images', () => {
 
     it('handles invalid options', () => {
       verifyImages(codifyImagesSync(assetsPath, invalidOptions));
+    });
+
+    it('does not modify options', () => {
+      const options = { svgMode: 'uri' };
+
+      verifyImages(codifyImagesSync(assetsPath, options), 'uri');
+      assert.deepEqual(options, { svgMode: 'uri' });
     });
   });
 });
