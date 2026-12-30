@@ -79,11 +79,15 @@ const processFile = (path, extension, options) => {
   };
 };
 
-const processFiles = (path, files, options) => {
+const processFiles = (path, entries, options) => {
   const images = {};
 
-  for (const file of files) {
-    const filePath = join(path, file);
+  for (const entry of entries) {
+    if (entry.isDirectory()) {
+      continue;
+    }
+
+    const filePath = join(path, entry.name);
     const extension = extname(filePath);
 
     if (!isSupported(extension)) {
@@ -124,15 +128,15 @@ const sanitizeOptions = options => {
 };
 
 export const codifyImagesSync = (path, options = {}) => {
-  let files;
+  let entries;
 
   try {
-    files = readdirSync(resolvePath(path));
+    entries = readdirSync(resolvePath(path), { withFileTypes: true });
   } catch {
     throw new InvalidPathError(path);
   }
 
-  return processFiles(path, files, sanitizeOptions(options));
+  return processFiles(path, entries, sanitizeOptions(options));
 };
 
 export const codifyImages = (path, options = {}) => {
