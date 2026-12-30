@@ -23,9 +23,12 @@ for (const es of [5, 6]) {
       for (const doubleQuotes of [true, false]) {
         for (const indentType of ['space', 'tab']) {
           const args = [
-            '--es', es,
-            '--svg-mode', svgMode,
-            '--indent-type', indentType
+            '--es',
+            es,
+            '--svg-mode',
+            svgMode,
+            '--indent-type',
+            indentType
           ];
 
           if (!banner) {
