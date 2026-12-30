@@ -1,9 +1,9 @@
 import { InvalidArgumentError, Option } from 'commander';
-import { mkdirSync, statSync, writeFileSync } from 'fs';
+import { mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { codifyImagesSync } from './codify-images.js';
 import packageJson from '../package.json' with { type: 'json' };
-import { resolve } from 'path';
-import { styleText } from 'util';
+import { resolve } from 'node:path';
+import { styleText } from 'node:util';
 
 const { name: cliName, version: cliVersion } = packageJson;
 

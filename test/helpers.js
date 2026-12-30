@@ -2,7 +2,7 @@ import * as expectedImages from './assets/images.js';
 import { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { Command } from 'commander';
-import { resolve } from 'path';
+import { resolve } from 'node:path';
 import { setUpProgram } from '../src/coa.js';
 
 const excludeKeys = [

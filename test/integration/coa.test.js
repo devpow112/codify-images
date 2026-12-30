@@ -1,9 +1,9 @@
 import { describe, it } from 'node:test';
 import { execute, silenceOutput, svgModes, verifyImages } from '../helpers.js';
-import { readFile, rm, writeFile } from 'fs/promises';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import { pathToFileURL } from 'url';
-import { resolve } from 'path';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
 
 const tempPath = resolve(import.meta.dirname, '.temp/');
 const testCLIOptions = [];
