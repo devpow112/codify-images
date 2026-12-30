@@ -4,6 +4,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import camelCase from 'lodash/camelCase.js';
 import svgToMiniDataURI from 'mini-svg-data-uri';
 
+export * from './errors.js';
+
 const {
   DuplicateNameError,
   InvalidPathError,
