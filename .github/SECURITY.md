@@ -6,8 +6,8 @@ Currently only the latest stream is supported.
 
 | Version | Supported          |
 | ------- | ------------------ |
-|  3.0.x  | :white_check_mark: |
-|  < 3.0  | :x:                |
+|  3.1.x  | :white_check_mark: |
+|  < 3.1  | :x:                |
 
 ## Reporting a Vulnerability
 
