@@ -19,7 +19,7 @@ const generateStart = options => {
 
 const generateLine = (name, data, options) => {
   const adjustedData = options.doubleQuotes !== true ?
-    `'${data.replace(/'/g, '\\\'')}'` :
+    `'${data.replaceAll('\'', '\\\'')}'` :
     `"${data}"`;
   const indentType = options.indentType === 'tab' ? '\t' : ' ';
   const indent = indentType.repeat(options.indentCount);
@@ -74,11 +74,11 @@ const generate = options => {
     { log: logProcessed, svgMode: options.svgMode }
   );
 
-  if (Object.keys(images).length === 0) {
+  const keys = Object.keys(images);
+
+  if (keys.length === 0) {
     throw new Error('no images available at input path.');
   }
-
-  const keys = Object.keys(images);
 
   for (const [index, key] of keys.entries()) {
     const data = images[key];
@@ -98,9 +98,9 @@ const generate = options => {
 };
 
 const customParseInt = value => {
-  const parsedValue = parseInt(value, 10);
+  const parsedValue = Number.parseInt(value, 10);
 
-  if (isNaN(parsedValue)) {
+  if (Number.isNaN(parsedValue)) {
     throw new InvalidArgumentError('Must be valid integer.');
   } else if (parsedValue <= 0) {
     throw new InvalidArgumentError('Must be positive integer.');
