@@ -76,12 +76,13 @@ const validate = async options => {
     assert.equal(fileData.pop(), '};');
 
     const indent = (options.indentType ?? 'tab') === 'tab' ? '\t' : ' ';
-    const regex = new RegExp(
-      `^${indent}\\w+: ${quoteType}data:image\\/.+${quoteType}(?:,)$`
-    );
+    const linePattern =
+      `^${indent}\\w+: ${quoteType}data:image\\/.+${quoteType}`;
 
-    for (const line of fileData) {
-      assert.match(line, regex);
+    for (const [index, line] of fileData.entries()) {
+      const ending = index === fileData.length - 1 ? '' : ',';
+
+      assert.match(line, new RegExp(`${linePattern}${ending}$`));
     }
   }
 
