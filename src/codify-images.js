@@ -46,7 +46,7 @@ const sanitizeFileData = data => {
 
 const buildDataUri = (source, mime, encoding) => {
   if (encoding === 'uri') {
-    return `data:${mime};${encodeURIComponent(source)}`;
+    return `data:${mime},${encodeURIComponent(source)}`;
   } else if (encoding === 'mini') {
     return svgToMiniDataURI(source);
   } else if (encoding === 'mini-srcset') {
