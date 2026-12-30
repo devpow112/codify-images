@@ -35,14 +35,11 @@ updates:
       include: scope
     ignore:
       - dependency-name: chalk
-        versions:
-          - '>= 5'
+        versions: '>= 5'
       - dependency-name: chai
-        versions:
-          - '>= 5'
+        versions: '>= 5'
       - dependency-name: eslint
-        versions:
-          - '>= 10'
+        versions: '>= 10'
     groups:
       babel:
         dependency-type: development
