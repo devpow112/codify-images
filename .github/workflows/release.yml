@@ -10,7 +10,6 @@ jobs:
     name: CI
     permissions:
       contents: read
-      security-events: write
     uses: ./.github/workflows/ci.yml
   cd:
     name: CD
