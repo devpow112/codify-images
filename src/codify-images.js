@@ -1,7 +1,7 @@
 import * as errors from './errors.js';
 import { basename, extname, join, resolve as resolvePath } from 'path';
 import { readdirSync, readFileSync } from 'fs';
-import camelCase from 'lodash.camelcase';
+import camelCase from 'lodash/camelCase.js';
 import svgToMiniDataURI from 'mini-svg-data-uri';
 
 const { InvalidPathError, InvalidSvgModeError, UnsupportedTypeError } = errors;

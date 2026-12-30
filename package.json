@@ -43,9 +43,8 @@
   "dependencies": {
     "chalk": "^4",
     "commander": "^15",
-    "lodash.camelcase": "^4",
-    "mini-svg-data-uri": "^1",
-    "mkdirp": "^3"
+    "lodash": "^4",
+    "mini-svg-data-uri": "^1"
   },
   "devDependencies": {
     "@babel/cli": "^8",
