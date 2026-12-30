@@ -131,7 +131,8 @@ export const codifyImagesSync = (path, options = {}) => {
   let entries;
 
   try {
-    entries = readdirSync(resolvePath(path), { withFileTypes: true });
+    entries = readdirSync(resolvePath(path), { withFileTypes: true })
+      .sort((a, b) => (a.name > b.name) - (a.name < b.name));
   } catch {
     throw new InvalidPathError(path);
   }
