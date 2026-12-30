@@ -71,6 +71,12 @@ describe('codify-images', () => {
       verifyImages(await codifyImages(assetsPath, options), 'uri');
       assert.deepEqual(options, { svgMode: 'uri' });
     });
+
+    it('orders images by file name', async () => {
+      const images = await codifyImages(assetsPath);
+
+      assert.deepEqual(Object.keys(images), expectedKeys);
+    });
   });
 
   describe('sync', () => {
@@ -127,6 +133,12 @@ describe('codify-images', () => {
 
       verifyImages(codifyImagesSync(assetsPath, options), 'uri');
       assert.deepEqual(options, { svgMode: 'uri' });
+    });
+
+    it('orders images by file name', () => {
+      const images = codifyImagesSync(assetsPath);
+
+      assert.deepEqual(Object.keys(images), expectedKeys);
     });
   });
 });
