@@ -24,6 +24,10 @@ jobs:
         id: info
         run: |
           OLD_VERSION=$(<.nvmrc)
+          if [[ ! $OLD_VERSION =~ ^[0-9]+$ ]]; then
+            echo "Unexpected .nvmrc version: $OLD_VERSION" >&2
+            exit 1
+          fi
           INDEX_URL=https://nodejs.org/dist/index.json
           LATEST_LTS=$(curl -sSf "$INDEX_URL" | jq -r '
             [.[] | select(.lts != false)] |

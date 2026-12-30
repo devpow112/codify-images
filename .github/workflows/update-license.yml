@@ -25,7 +25,11 @@ jobs:
         shell: bash
         id: info
         run: |
-          OLD_YEAR=$(grep -oEi "$REGEX" LICENSE | grep -oEi '[0-9]{4}')
+          OLD_YEAR=$(grep -oEi "$REGEX" LICENSE | grep -oEi '[0-9]{4}' || true)
+          if [[ ! $OLD_YEAR =~ ^[0-9]{4}$ ]]; then
+            echo "Unexpected LICENSE year: $OLD_YEAR" >&2
+            exit 1
+          fi
           NEW_YEAR=$(date +%Y)
           UPDATE_TITLE="chore(license-year): bump from $OLD_YEAR to $NEW_YEAR"
           UPDATE_BODY="Bump LICENSE year from $OLD_YEAR to $NEW_YEAR."

@@ -45,6 +45,10 @@ jobs:
         run: |
           MIN_VERSION=$(jq -r .engines.node package.json | grep -oE '[0-9]+' | head -n 1)
           MAX_VERSION=$(<.nvmrc)
+          if [[ ! $MIN_VERSION =~ ^[0-9]+$ || ! $MAX_VERSION =~ ^[0-9]+$ ]]; then
+            echo "Unexpected Node versions: $MIN_VERSION, $MAX_VERSION" >&2
+            exit 1
+          fi
           LTS_START=$(((MIN_VERSION / 2 + 1) * 2))
           VERSIONS=$({
             echo "$MIN_VERSION"
