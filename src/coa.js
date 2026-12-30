@@ -1,11 +1,10 @@
 import { InvalidArgumentError, Option } from 'commander';
 import { mkdirSync, statSync, writeFileSync } from 'fs';
-import chalk from 'chalk';
 import { codifyImagesSync } from './codify-images.js';
 import packageJson from '../package.json' with { type: 'json' };
 import { resolve } from 'path';
+import { styleText } from 'util';
 
-const { blue, green, red, yellow } = chalk;
 const { name: cliName, version: cliVersion } = packageJson;
 
 const generateStart = options => {
@@ -44,17 +43,17 @@ const writeOutput = (outputPath, output, options) => {
 };
 
 const logStart = message => {
-  console.log(yellow(message));
+  console.log(styleText('yellow', message));
   console.group();
 };
 
 const logInfo = message => {
-  console.log(blue(message));
+  console.log(styleText('blue', message));
 };
 
 const logError = message => {
   console.groupEnd();
-  console.log(red(`error: ${message}`));
+  console.log(styleText('red', `error: ${message}`));
 };
 
 const logProcessed = (path, name) => {
@@ -63,11 +62,11 @@ const logProcessed = (path, name) => {
 
 const logEnd = message => {
   console.groupEnd();
-  console.log(green(message));
+  console.log(styleText('green', message));
 };
 
 const generate = options => {
-  logStart(yellow(`generating exports (${options.input}) ...`));
+  logStart(`generating exports (${options.input}) ...`);
 
   let output = generateStart(options);
   const images = codifyImagesSync(
@@ -116,7 +115,11 @@ export const setUpProgram = program => {
     .name(cliName)
     .version(cliVersion)
     .showHelpAfterError()
-    .configureOutput({ outputError: (message, write) => write(red(message)) })
+    .configureOutput({
+      outputError: (message, write) => write(
+        styleText('red', message, { stream: process.stderr })
+      )
+    })
     .argument(
       '<input path>',
       'path to where image files reside',

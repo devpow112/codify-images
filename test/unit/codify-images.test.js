@@ -1,50 +1,19 @@
 import * as errors from '../../src/errors.js';
-import * as expectedImages from '../assets/images.js';
+import {
+  assetsPath,
+  expectedKeys,
+  svgModes,
+  verifyImages
+} from '../helpers.js';
 import { codifyImages, codifyImagesSync } from '../../src/codify-images.js';
+import { describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { join } from 'path';
-import { mock } from 'node:test';
 
 const { InvalidPathError, InvalidSvgModeError, UnsupportedTypeError } = errors;
-const assetsPath = join(__dirname, '../assets/');
-const svgModes = ['base64', 'uri', 'mini', 'mini-srcset'];
-const excludeKeys = [
-  'testSvgBase64',
-  'testSvgUri',
-  'testSvgMini',
-  'testSvgMiniSrcset'
-];
-const expectedKeys = [...Object.keys(expectedImages), 'testSvg'].filter(
-  e => !excludeKeys.includes(e)
-).sort();
 const invalidAssetPath = 'not a path';
 const invalidOptions = 'not options';
 
-const verifyImages = (images, svgMode) => {
-  assert.ok(images instanceof Object);
-  assert.deepEqual(Object.keys(images).sort(), expectedKeys);
-
-  for (const expectedKey of expectedKeys) {
-    if (expectedKey === 'testSvg') {
-      if (svgMode === 'uri') {
-        assert.equal(images[expectedKey], expectedImages.testSvgUri);
-      } else if (svgMode === 'mini') {
-        assert.equal(images[expectedKey], expectedImages.testSvgMini);
-      } else if (svgMode === 'mini-srcset') {
-        assert.equal(images[expectedKey], expectedImages.testSvgMiniSrcset);
-      } else {
-        assert.equal(images[expectedKey], expectedImages.testSvgBase64);
-      }
-    } else {
-      assert.equal(images[expectedKey], expectedImages[expectedKey]);
-    }
-  }
-};
-
-describe('codify-images', function() {
-  this.timeout(100);
-  this.slow(50);
-
+describe('codify-images', () => {
   describe('async', () => {
     describe('generates', () => {
       it('with defaults', async () => {

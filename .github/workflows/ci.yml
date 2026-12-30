@@ -27,39 +27,63 @@ jobs:
         run: npm run lint:git
       - name: Run lint (Package)
         run: npm run lint:pkg
+  determine-versions:
+    name: Determine Versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      versions: ${{steps.versions.outputs.versions}}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Determine versions
+        shell: bash
+        id: versions
+        run: |
+          MIN_VERSION=$(jq -r .engines.node package.json | grep -oE '[0-9]+' | head -n 1)
+          MAX_VERSION=$(<.nvmrc)
+          LTS_START=$(((MIN_VERSION / 2 + 1) * 2))
+          VERSIONS=$({
+            echo "$MIN_VERSION"
+            seq "$LTS_START" 2 "$((MAX_VERSION - 1))"
+            echo "$MAX_VERSION"
+          } | sort -nu | jq -sc .)
+          echo "versions=$VERSIONS" >> $GITHUB_OUTPUT
   test:
-    name: Test
+    name: Test (Node ${{matrix.node}})
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    needs:
+      - determine-versions
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ${{fromJSON(needs.determine-versions.outputs.versions)}}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
       - name: Set up node
         uses: actions/setup-node@v7
         with:
-          node-version-file: .nvmrc
+          node-version: ${{matrix.node}}
           cache: npm
       - name: Install packages
-        run: npm ci
-      - name: Run tests
+        run: npm ci --engine-strict=false
+      - name: Run tests (unit)
         run: npm run test:unit
-      - name: Report coverage
-        uses: coverallsapp/github-action@v2
-        with:
-          github-token: ${{github.token}}
-  build:
-    name: Build
+      - name: Run tests (integration)
+        run: npm run test:integration
+      - name: Check coverage
+        run: npx c8 check-coverage
+  test-results:
+    name: Test Results
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    needs:
+      - test
+    if: always()
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-      - name: Set up node
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - name: Install packages
-        run: npm ci
-      - name: Run build
-        run: npm run build
+      - name: Check results
+        run: '[[ "$TEST_RESULT" == success ]]'
+        env:
+          TEST_RESULT: ${{needs.test.result}}
