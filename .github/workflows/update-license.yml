@@ -40,6 +40,8 @@ jobs:
         with:
           client-id: ${{secrets.GH_APP_CLIENT_ID}}
           private-key: ${{secrets.GH_APP_PRIVATE_KEY}}
+          permission-contents: write
+          permission-pull-requests: write
       - name: Generate user info
         id: user-info
         run: |
