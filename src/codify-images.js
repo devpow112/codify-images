@@ -140,14 +140,8 @@ export const codifyImagesSync = (path, options = {}) => {
   return processFiles(path, files, sanitizeOptions(options));
 };
 
-export const codifyImages = (path, options = {}) => {
-  return new Promise((resolve, reject) => {
-    try {
-      resolve(codifyImagesSync(path, sanitizeOptions(options)));
-    } catch (err) {
-      reject(err);
-    }
-  });
+export const codifyImages = async (path, options = {}) => {
+  return codifyImagesSync(path, options);
 };
 
 export default {
