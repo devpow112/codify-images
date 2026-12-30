@@ -1,12 +1,12 @@
-const { nodeConfigs, testMochaConfigs } = require('@devpow112/eslint-config');
-const { defineConfig } = require('eslint/config');
-const { includeIgnoreFile } = require('@eslint/compat');
-const { resolve } = require('node:path');
+import { nodeConfigs, testNodeConfigs } from '@devpow112/eslint-config';
+import { defineConfig } from 'eslint/config';
+import { fileURLToPath } from 'node:url';
+import { includeIgnoreFile } from '@eslint/compat';
 
-const gitignorePath = resolve(__dirname, '.gitignore');
+const gitignorePath = fileURLToPath(new URL('.gitignore', import.meta.url));
 
-module.exports = defineConfig([
+export default defineConfig([
   includeIgnoreFile(gitignorePath),
   ...nodeConfigs,
-  ...testMochaConfigs
+  ...testNodeConfigs
 ]);

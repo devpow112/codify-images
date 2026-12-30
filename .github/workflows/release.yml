@@ -31,8 +31,6 @@ jobs:
           cache: npm
       - name: Install packages
         run: npm ci
-      - name: Run build
-        run: npm run build
       - name: Generate app token
         id: app-token
         uses: actions/create-github-app-token@v3

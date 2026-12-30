@@ -3,7 +3,6 @@
 [![License][License Badge]](LICENSE)
 [![Version][Version Badge]][Version Package]
 [![Release][Release Badge]][Release Workflow]
-[![Coverage][Coverage Badge]][Coverage Report]
 [![Node Version][Node Version Badge]](package.json)
 
 Quick and easy tool for converting a set of images into inline JavaScript.
@@ -94,8 +93,9 @@ version.
 
 ## Development
 
-Development can be done on any machine that can install **Node.js**. Only the
-latest LTS version is tested against.
+Development can be done on any machine that can install **Node.js**. Tests are
+run against the minimum supported version, every LTS version in between and the
+latest LTS version.
 
 ### Install Dependencies
 
@@ -131,11 +131,14 @@ npm run lint:pkg
 Execute tests via `npm`.
 
 ```console
-# lint and unit tests
+# lint, unit and integration tests with coverage
 npm test
 
 # unit tests only
 npm run test:unit
+
+# integration tests only
+npm run test:integration
 ```
 
 ### Fixing
@@ -156,14 +159,6 @@ npm run fix:md
 npm run fix:pkg
 ```
 
-### Building
-
-Run a build via `npm`.
-
-```console
-npm run build
-```
-
 <!-- links -->
 [License Badge]: https://img.shields.io/github/license/devpow112/codify-images?label=License
 [Version Badge]: https://img.shields.io/npm/v/codify-images?label=Version
@@ -171,6 +166,4 @@ npm run build
 [Node Version Badge]: https://img.shields.io/node/v/codify-images
 [Release Badge]: https://github.com/devpow112/codify-images/actions/workflows/release.yml/badge.svg?branch=main
 [Release Workflow]: https://github.com/devpow112/codify-images/actions/workflows/release.yml?query=branch%3Amain
-[Coverage Badge]: https://img.shields.io/coveralls/github/devpow112/codify-images/main?label=Coverage
-[Coverage Report]: https://coveralls.io/github/devpow112/codify-images?branch=main
 [Mini SVG Data]: https://www.npmjs.com/package/mini-svg-data-uri
