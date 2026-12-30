@@ -1,6 +1,5 @@
 name: CI
-on:
-  workflow_call:
+on: workflow_call
 permissions:
   contents: read
 jobs:
@@ -26,6 +25,8 @@ jobs:
         run: npm run lint:md
       - name: Run lint (Git)
         run: npm run lint:git
+      - name: Run lint (Package)
+        run: npm run lint:pkg
   test:
     name: Test
     runs-on: ubuntu-latest
@@ -41,7 +42,7 @@ jobs:
       - name: Install packages
         run: npm ci
       - name: Run tests
-        run:  npm run test:unit
+        run: npm run test:unit
       - name: Report coverage
         uses: coverallsapp/github-action@v2
         with:
