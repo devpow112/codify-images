@@ -51,7 +51,7 @@ jobs:
             seq "$LTS_START" 2 "$((MAX_VERSION - 1))"
             echo "$MAX_VERSION"
           } | sort -nu | jq -sc .)
-          echo "versions=$VERSIONS" >> $GITHUB_OUTPUT
+          echo "versions=$VERSIONS" >> "$GITHUB_OUTPUT"
   test:
     name: Test (Node ${{matrix.node}})
     runs-on: ubuntu-latest
