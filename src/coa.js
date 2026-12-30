@@ -148,18 +148,20 @@ export const setUpProgram = program => {
       '<input path>',
       'path to where image files reside',
       value => {
+        const path = resolve(value);
+        let stat;
+
         try {
-          const path = resolve(value);
-          const stat = statSync(path);
-
-          if (!stat.isDirectory()) {
-            throw new InvalidArgumentError('Must be directory.');
-          }
-
-          return path;
+          stat = statSync(path);
         } catch {
           throw new InvalidArgumentError('Must exist.');
         }
+
+        if (!stat.isDirectory()) {
+          throw new InvalidArgumentError('Must be directory.');
+        }
+
+        return path;
       }
     )
     .option(

@@ -6,13 +6,16 @@ import { resolve } from 'node:path';
 
 const testInputs = [{
   path: '../../.github/',
-  type: Error
+  type: Error,
+  message: /no images available/
 }, {
   path: 'not a path',
-  type: InvalidArgumentError
+  type: InvalidArgumentError,
+  message: /Must exist\./
 }, {
   path: './coa.test.js',
-  type: InvalidArgumentError
+  type: InvalidArgumentError,
+  message: /Must be directory\./
 }];
 
 describe('coa', () => {
@@ -46,7 +49,12 @@ describe('coa', () => {
         it(input.path, async () => {
           await assert.rejects(
             execute([], resolve(import.meta.dirname, input.path)),
-            input.type
+            err => {
+              assert.ok(err instanceof input.type);
+              assert.match(err.message, input.message);
+
+              return true;
+            }
           );
         });
       }
