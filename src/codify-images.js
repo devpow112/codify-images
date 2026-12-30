@@ -4,7 +4,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import camelCase from 'lodash/camelCase.js';
 import svgToMiniDataURI from 'mini-svg-data-uri';
 
-const { InvalidPathError, InvalidSvgModeError, UnsupportedTypeError } = errors;
+const {
+  DuplicateNameError,
+  InvalidPathError,
+  InvalidSvgModeError,
+  UnsupportedTypeError
+} = errors;
 
 const svgExtension = '.svg';
 const supportedMimeTypes = {
@@ -16,6 +21,14 @@ const supportedMimeTypes = {
   '.svg': 'image/svg+xml'
 };
 const svgModes = ['base64', 'uri', 'mini', 'mini-srcset'];
+const identifierRegex = /^[$_\p{ID_Start}][$\u200C\u200D\p{ID_Continue}]*$/u;
+const reservedWords = new Set([
+  'arguments await break case catch class const continue debugger default',
+  'delete do else enum eval export extends false finally for function if',
+  'implements import in instanceof interface let new null package private',
+  'protected public return static super switch this throw true try typeof',
+  'var void while with yield'
+].join(' ').split(' '));
 
 const isObject = value => {
   return Object.prototype.toString.call(value) === '[object Object]';
@@ -79,8 +92,51 @@ const processFile = (path, extension, options) => {
   };
 };
 
+const isValidName = name => {
+  return typeof name === 'string' &&
+    identifierRegex.test(name) &&
+    !reservedWords.has(name) &&
+    name !== '__proto__';
+};
+
+const resolveName = (image, paths, options) => {
+  if (!paths.has(image.name)) {
+    return image.name;
+  }
+
+  const existingPath = paths.get(image.name);
+
+  if (typeof options.resolveDuplicateName !== 'function') {
+    throw new DuplicateNameError(image.name, image.path, existingPath);
+  }
+
+  const name = options.resolveDuplicateName(
+    image.path,
+    image.name,
+    existingPath
+  );
+
+  if (!isValidName(name) || paths.has(name)) {
+    const replacement = typeof name === 'string' ?
+      `'${name}'` :
+      `of type ${typeof name}`;
+    const reason =
+      `replacement ${replacement} is not a valid, unused identifier`;
+
+    throw new DuplicateNameError(
+      image.name,
+      image.path,
+      existingPath,
+      reason
+    );
+  }
+
+  return name;
+};
+
 const processFiles = (path, entries, options) => {
   const images = {};
+  const paths = new Map();
 
   for (const entry of entries) {
     if (entry.isDirectory()) {
@@ -99,10 +155,12 @@ const processFiles = (path, entries, options) => {
     }
 
     const image = processFile(filePath, extension, options);
+    const name = resolveName(image, paths, options);
 
-    images[image.name] = image.data;
+    images[name] = image.data;
 
-    options.log?.(image.path, image.name);
+    paths.set(name, image.path);
+    options.log?.(image.path, name);
   }
 
   return images;

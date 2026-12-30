@@ -62,6 +62,12 @@ const images = {
   default for this setting is `true`.
 * `log`: This allows you to add a custom logger that will be called after each
   file is processed. The callback provides the arguments `path` and `name`.
+* `resolveDuplicateName`: Called when a file maps to an export name that is
+  already in use (e.g. `test-image.png` and `test_image.png` both map to
+  `testImagePng`). The callback provides the arguments `path`, `name` and
+  `existingPath` and must return an unused JavaScript identifier that is not a
+  reserved word. If not supplied, or if the returned name is invalid, a
+  `DuplicateNameError` is thrown. The CLI always throws on duplicate names.
 
 ### CLI
 
