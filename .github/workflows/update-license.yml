@@ -27,9 +27,9 @@ jobs:
           NEW_YEAR=$(date +%Y)
           UPDATE_TITLE="chore(license-year): bump from $OLD_YEAR to $NEW_YEAR"
           UPDATE_BODY="Bump LICENSE year from $OLD_YEAR to $NEW_YEAR."
-          echo "license-year=$NEW_YEAR" >> $GITHUB_OUTPUT
-          echo "update-title=$UPDATE_TITLE" >> $GITHUB_OUTPUT
-          echo "update-body=$UPDATE_BODY" >> $GITHUB_OUTPUT
+          echo "license-year=$NEW_YEAR" >> "$GITHUB_OUTPUT"
+          echo "update-title=$UPDATE_TITLE" >> "$GITHUB_OUTPUT"
+          echo "update-body=$UPDATE_BODY" >> "$GITHUB_OUTPUT"
       - name: Update LICENSE
         run: sed -i -E "s/$REGEX/\1$LICENSE_YEAR\2/" LICENSE
         env:
@@ -48,10 +48,7 @@ jobs:
           USER_NAME="$GH_APP_SLUG[bot]"
           USER_ID=$(gh api "/users/$USER_NAME" --jq .id)
           USER_EMAIL="$USER_ID+$USER_NAME@users.noreply.github.com"
-          echo "id=$USER_ID" >> $GITHUB_OUTPUT
-          echo "name=$USER_NAME" >> $GITHUB_OUTPUT
-          echo "email=$USER_ID+$USER_NAME@users.noreply.github.com" >> $GITHUB_OUTPUT
-          echo "commit-author=$USER_NAME <$USER_EMAIL>" >> $GITHUB_OUTPUT
+          echo "commit-author=$USER_NAME <$USER_EMAIL>" >> "$GITHUB_OUTPUT"
         env:
           GH_APP_SLUG: ${{steps.app-token.outputs.app-slug}}
           GH_TOKEN: ${{steps.app-token.outputs.token}}
