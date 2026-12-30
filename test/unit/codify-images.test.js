@@ -1,9 +1,9 @@
 import * as errors from '../../src/errors.js';
 import * as expectedImages from '../assets/images.js';
 import { codifyImages, codifyImagesSync } from '../../src/codify-images.js';
-import { expect } from 'chai';
+import assert from 'node:assert/strict';
 import { join } from 'path';
-import { spy } from 'sinon';
+import { mock } from 'node:test';
 
 const { InvalidPathError, InvalidSvgModeError, UnsupportedTypeError } = errors;
 const assetsPath = join(__dirname, '../assets/');
@@ -16,27 +16,27 @@ const excludeKeys = [
 ];
 const expectedKeys = [...Object.keys(expectedImages), 'testSvg'].filter(
   e => !excludeKeys.includes(e)
-);
+).sort();
 const invalidAssetPath = 'not a path';
 const invalidOptions = 'not options';
 
 const verifyImages = (images, svgMode) => {
-  expect(images).to.be.instanceOf(Object);
-  expect(images).to.have.deep.keys(expectedKeys);
+  assert.ok(images instanceof Object);
+  assert.deepEqual(Object.keys(images).sort(), expectedKeys);
 
   for (const expectedKey of expectedKeys) {
     if (expectedKey === 'testSvg') {
       if (svgMode === 'uri') {
-        expect(images[expectedKey]).to.eql(expectedImages.testSvgUri);
+        assert.equal(images[expectedKey], expectedImages.testSvgUri);
       } else if (svgMode === 'mini') {
-        expect(images[expectedKey]).to.eql(expectedImages.testSvgMini);
+        assert.equal(images[expectedKey], expectedImages.testSvgMini);
       } else if (svgMode === 'mini-srcset') {
-        expect(images[expectedKey]).to.eql(expectedImages.testSvgMiniSrcset);
+        assert.equal(images[expectedKey], expectedImages.testSvgMiniSrcset);
       } else {
-        expect(images[expectedKey]).to.eql(expectedImages.testSvgBase64);
+        assert.equal(images[expectedKey], expectedImages.testSvgBase64);
       }
     } else {
-      expect(images[expectedKey]).to.eql(expectedImages[expectedKey]);
+      assert.equal(images[expectedKey], expectedImages[expectedKey]);
     }
   }
 };
@@ -64,47 +64,32 @@ describe('codify-images', function() {
 
     describe('errors', () => {
       it('with invalid svg mode', async () => {
-        try {
-          await codifyImages(assetsPath, { svgMode: 'not a mode' });
-        } catch (err) {
-          expect(err).to.be.instanceOf(InvalidSvgModeError);
-
-          return;
-        }
-
-        throw new Error('fail');
+        await assert.rejects(
+          codifyImages(assetsPath, { svgMode: 'not a mode' }),
+          InvalidSvgModeError
+        );
       });
 
       it('with invalid path', async () => {
-        try {
-          await codifyImages(invalidAssetPath);
-        } catch (err) {
-          expect(err).to.be.instanceOf(InvalidPathError);
-
-          return;
-        }
-
-        throw new Error('fail');
+        await assert.rejects(
+          codifyImages(invalidAssetPath),
+          InvalidPathError
+        );
       });
 
       it('with unsupported type', async () => {
-        try {
-          await codifyImages(assetsPath, { ignoreUnsupportedTypes: false });
-        } catch (err) {
-          expect(err).to.be.instanceOf(UnsupportedTypeError);
-
-          return;
-        }
-
-        throw new Error('fail');
+        await assert.rejects(
+          codifyImages(assetsPath, { ignoreUnsupportedTypes: false }),
+          UnsupportedTypeError
+        );
       });
     });
 
     it('will log', async () => {
-      const log = spy();
+      const log = mock.fn();
 
       verifyImages(await codifyImages(assetsPath, { log }));
-      expect(log.callCount).to.eql(expectedKeys.length);
+      assert.equal(log.mock.callCount(), expectedKeys.length);
     });
 
     it('handles invalid options', async () => {
@@ -129,47 +114,32 @@ describe('codify-images', function() {
 
     describe('errors', () => {
       it('with invalid svg mode', () => {
-        try {
-          codifyImagesSync(assetsPath, { svgMode: 'not a mode' });
-        } catch (err) {
-          expect(err).to.be.instanceOf(InvalidSvgModeError);
-
-          return;
-        }
-
-        throw new Error('fail');
+        assert.throws(
+          () => codifyImagesSync(assetsPath, { svgMode: 'not a mode' }),
+          InvalidSvgModeError
+        );
       });
 
       it('with invalid path', () => {
-        try {
-          codifyImagesSync(invalidAssetPath);
-        } catch (err) {
-          expect(err).to.be.instanceOf(InvalidPathError);
-
-          return;
-        }
-
-        throw new Error('fail');
+        assert.throws(
+          () => codifyImagesSync(invalidAssetPath),
+          InvalidPathError
+        );
       });
 
       it('with unsupported type', () => {
-        try {
-          codifyImagesSync(assetsPath, { ignoreUnsupportedTypes: false });
-        } catch (err) {
-          expect(err).to.be.instanceOf(UnsupportedTypeError);
-
-          return;
-        }
-
-        throw new Error('fail');
+        assert.throws(
+          () => codifyImagesSync(assetsPath, { ignoreUnsupportedTypes: false }),
+          UnsupportedTypeError
+        );
       });
     });
 
     it('will log', () => {
-      const log = spy();
+      const log = mock.fn();
 
       verifyImages(codifyImagesSync(assetsPath, { log }));
-      expect(log.callCount).to.eql(expectedKeys.length);
+      assert.equal(log.mock.callCount(), expectedKeys.length);
     });
 
     it('handles invalid options', () => {

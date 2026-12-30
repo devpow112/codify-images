@@ -55,14 +55,12 @@
     "@devpow112/eslint-config": "^6",
     "@devpow112/semantic-release-config": "^4",
     "@eslint/compat": "^2",
-    "chai": "^4",
     "eslint": "^9",
     "markdownlint-cli": "^0.50",
     "mocha": "^12",
     "nyc": "^18",
     "rimraf": "^6",
     "semantic-release": "^26",
-    "sinon": "^22",
     "sort-package-json": "^4"
   },
   "engines": {
