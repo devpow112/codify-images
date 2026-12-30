@@ -19,6 +19,17 @@ describe('coa', () => {
   silenceOutput();
 
   describe('errors', () => {
+    describe('with bad banner', () => {
+      for (const banner of ['', '   ']) {
+        it(banner ? '[whitespace]' : '[empty string]', async () => {
+          await assert.rejects(
+            execute(['--banner', banner]),
+            InvalidArgumentError
+          );
+        });
+      }
+    });
+
     describe('with bad output extension', () => {
       for (const [es, extension] of [[5, 'mjs'], [6, 'cjs'], [6, '../js']]) {
         it(`${extension} with ES ${es}`, async () => {

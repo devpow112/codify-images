@@ -7,8 +7,33 @@ import { styleText } from 'node:util';
 
 const { name: cliName, version: cliVersion } = packageJson;
 
+const isBlockComment = comment => {
+  return comment.length >= 4 &&
+    comment.startsWith('/*') &&
+    comment.endsWith('*/') &&
+    !comment.slice(2, -2).includes('*/');
+};
+
+const formatBanner = banner => {
+  if (!banner) {
+    return '';
+  }
+
+  const trimmed = banner.trim();
+
+  if (isBlockComment(trimmed)) {
+    return `${trimmed}\n`;
+  }
+
+  const lines = trimmed
+    .split(/\r\n|[\n\r\u2028\u2029]/)
+    .map(line => (line.trimStart().startsWith('//') ? line : `// ${line}`));
+
+  return `${lines.join('\n')}\n`;
+};
+
 const generateStart = options => {
-  let output = options.banner === true ? '// auto-generated\n' : '';
+  let output = formatBanner(options.banner);
 
   if (options.es === 5) {
     output += 'module.exports = {\n';
@@ -175,6 +200,18 @@ export const setUpProgram = program => {
       'number of indent elements to output',
       value => customParseInt(value),
       1
+    )
+    .option(
+      '-b, --banner <comment>',
+      'banner comment to include at top of generated file',
+      value => {
+        if (value.trim().length === 0) {
+          throw new InvalidArgumentError('Must not be empty.');
+        }
+
+        return value;
+      },
+      'auto-generated'
     )
     .option(
       '-B, --no-banner',
