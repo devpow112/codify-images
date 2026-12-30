@@ -3,6 +3,7 @@
 [![License][License Badge]](LICENSE)
 [![Version][Version Badge]][Version Package]
 [![Release][Release Badge]][Release Workflow]
+[![Coverage][Coverage Badge]][Coverage Report]
 [![Node Version][Node Version Badge]](package.json)
 
 Quick and easy tool for converting a set of images into inline JavaScript.
@@ -166,4 +167,6 @@ npm run fix:pkg
 [Node Version Badge]: https://img.shields.io/node/v/codify-images
 [Release Badge]: https://github.com/devpow112/codify-images/actions/workflows/release.yml/badge.svg?branch=main
 [Release Workflow]: https://github.com/devpow112/codify-images/actions/workflows/release.yml?query=branch%3Amain
+[Coverage Badge]: https://img.shields.io/coveralls/github/devpow112/codify-images/main?label=Coverage
+[Coverage Report]: https://coveralls.io/github/devpow112/codify-images?branch=main
 [Mini SVG Data]: https://www.npmjs.com/package/mini-svg-data-uri

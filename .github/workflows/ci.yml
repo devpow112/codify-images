@@ -75,6 +75,12 @@ jobs:
         run: npm run test:integration
       - name: Check coverage
         run: npx c8 check-coverage
+      - name: Report coverage
+        uses: coverallsapp/github-action@v2
+        with:
+          github-token: ${{github.token}}
+          flag-name: node-${{matrix.node}}
+          parallel: true
   test-results:
     name: Test Results
     runs-on: ubuntu-latest
@@ -87,3 +93,8 @@ jobs:
         run: '[[ "$TEST_RESULT" == success ]]'
         env:
           TEST_RESULT: ${{needs.test.result}}
+      - name: Finish coverage
+        uses: coverallsapp/github-action@v2
+        with:
+          github-token: ${{github.token}}
+          parallel-finished: true
