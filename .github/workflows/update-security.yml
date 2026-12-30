@@ -1,0 +1,126 @@
+name: Update Security
+on:
+  release:
+    types: published
+permissions:
+  contents: read
+concurrency: update-security
+jobs:
+  update-security:
+    name: Update Security
+    if: (!github.event.release.prerelease)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SECURITY_PATH: .github/SECURITY.md
+      START_MARKER: '<!-- supported-versions-start -->'
+      END_MARKER: '<!-- supported-versions-end -->'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{github.event.repository.default_branch}}
+          persist-credentials: false
+      - name: Determine info
+        shell: bash
+        id: info
+        run: |
+          if [[ ! $RELEASE_TAG =~ ^v([0-9]+)\.([0-9]+)\.[0-9]+$ ]]; then
+            echo "Unexpected release tag: $RELEASE_TAG" >&2
+            exit 1
+          fi
+          NEW_VERSION="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}"
+          OLD_VERSION=$(
+            sed -n "/^$START_MARKER\$/,/^$END_MARKER\$/p" "$SECURITY_PATH" |
+              grep -oE '^\| *[0-9]+\.[0-9]+\.x' |
+              grep -oE '[0-9]+\.[0-9]+' || true
+          )
+          if [[ ! $OLD_VERSION =~ ^[0-9]+\.[0-9]+$ ]]; then
+            echo "Unexpected supported version: $OLD_VERSION" >&2
+            exit 1
+          fi
+          LATEST_VERSION=$(
+            printf '%s\n' "$OLD_VERSION" "$NEW_VERSION" | sort -V | tail -n 1
+          )
+          UPDATE_TITLE="chore(security): bump from $OLD_VERSION to $NEW_VERSION"
+          UPDATE_BODY="Bump supported version from $OLD_VERSION to $NEW_VERSION."
+          if [[ $NEW_VERSION == "$OLD_VERSION" ||
+            $NEW_VERSION != "$LATEST_VERSION" ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
+          echo "update-title=$UPDATE_TITLE" >> "$GITHUB_OUTPUT"
+          echo "update-body=$UPDATE_BODY" >> "$GITHUB_OUTPUT"
+        env:
+          RELEASE_TAG: ${{github.event.release.tag_name}}
+      - name: Update SECURITY.md
+        if: steps.info.outputs.changed == 'true'
+        run: |
+          SUPPORTED="$VERSION.x"
+          UNSUPPORTED="< $VERSION"
+          WIDTH=7
+          (( ${#SUPPORTED} > WIDTH )) && WIDTH=${#SUPPORTED}
+          (( ${#UNSUPPORTED} > WIDTH )) && WIDTH=${#UNSUPPORTED}
+          DASHES=$(printf '%*s' "$WIDTH" '' | tr ' ' '-')
+          TABLE=$(
+            printf '| %-*s | %-18s |\n' "$WIDTH" Version Supported
+            printf '| %s | %s |\n' "$DASHES" ------------------
+            printf '| %-*s | %-18s |\n' "$WIDTH" "$SUPPORTED" ':white_check_mark:'
+            printf '| %-*s | %-18s |\n' "$WIDTH" "$UNSUPPORTED" ':x:'
+          )
+          TABLE="$TABLE" awk '
+            $0 == ENVIRON["START_MARKER"] {
+              print $0 "\n\n" ENVIRON["TABLE"] "\n"
+              skip = 1
+              next
+            }
+            $0 == ENVIRON["END_MARKER"] { skip = 0; found = 1 }
+            !skip { print }
+            END { if (!found || skip) exit 1 }
+          ' "$SECURITY_PATH" > "$RUNNER_TEMP/SECURITY.md"
+          mv "$RUNNER_TEMP/SECURITY.md" "$SECURITY_PATH"
+        env:
+          VERSION: ${{steps.info.outputs.version}}
+      - name: Generate app token
+        if: steps.info.outputs.changed == 'true'
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{secrets.GH_APP_CLIENT_ID}}
+          private-key: ${{secrets.GH_APP_PRIVATE_KEY}}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Generate user info
+        if: steps.info.outputs.changed == 'true'
+        id: user-info
+        run: |
+          USER_NAME="$GH_APP_SLUG[bot]"
+          USER_ID=$(gh api "/users/$USER_NAME" --jq .id)
+          USER_EMAIL="$USER_ID+$USER_NAME@users.noreply.github.com"
+          echo "commit-author=$USER_NAME <$USER_EMAIL>" >> "$GITHUB_OUTPUT"
+        env:
+          GH_APP_SLUG: ${{steps.app-token.outputs.app-slug}}
+          GH_TOKEN: ${{steps.app-token.outputs.token}}
+      - name: Handle changes
+        if: steps.info.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v8
+        id: changes
+        with:
+          token: ${{steps.app-token.outputs.token}}
+          commit-message: ${{steps.info.outputs.update-title}}
+          author: ${{steps.user-info.outputs.commit-author}}
+          committer: ${{steps.user-info.outputs.commit-author}}
+          add-paths: ${{env.SECURITY_PATH}}
+          branch: auto/update-security
+          delete-branch: true
+          title: ${{steps.info.outputs.update-title}}
+          body: ${{steps.info.outputs.update-body}}
+          labels: auto
+      - name: Enable auto-merge
+        if: steps.changes.outputs.pull-request-operation == 'created'
+        run: gh pr merge --auto --rebase "$PULL_REQUEST_URL"
+        env:
+          PULL_REQUEST_URL: ${{steps.changes.outputs.pull-request-url}}
+          GITHUB_TOKEN: ${{steps.app-token.outputs.token}}
