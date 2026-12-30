@@ -1,11 +1,12 @@
-import { name as cliName, version as cliVersion } from '../package.json';
 import { InvalidArgumentError, Option } from 'commander';
 import { mkdirSync, statSync, writeFileSync } from 'fs';
 import chalk from 'chalk';
 import { codifyImagesSync } from './codify-images.js';
+import packageJson from '../package.json' with { type: 'json' };
 import { resolve } from 'path';
 
 const { blue, green, red, yellow } = chalk;
+const { name: cliName, version: cliVersion } = packageJson;
 
 const generateStart = options => {
   let output = options.banner === true ? '// auto-generated\n' : '';
