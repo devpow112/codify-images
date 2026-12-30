@@ -104,22 +104,18 @@ const processFiles = (path, files, options) => {
   return images;
 };
 
-const hasObjectProperty = (options, property) => {
-  return Object.prototype.hasOwnProperty.call(options, property);
-};
-
 const sanitizeOptions = options => {
   if (!isObject(options)) {
     options = {};
   }
 
-  if (!hasObjectProperty(options, 'ignoreUnsupportedTypes')) {
+  if (!Object.hasOwn(options, 'ignoreUnsupportedTypes')) {
     options.ignoreUnsupportedTypes = true;
   } else {
     options.ignoreUnsupportedTypes = options.ignoreUnsupportedTypes === true;
   }
 
-  if (!hasObjectProperty(options, 'svgMode')) {
+  if (!Object.hasOwn(options, 'svgMode')) {
     options.svgMode = 'base64';
   } else if (!svgModes.includes(options.svgMode)) {
     throw new InvalidSvgModeError(options.svgMode);
