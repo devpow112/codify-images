@@ -27,20 +27,18 @@
     "dist/**/*.js"
   ],
   "scripts": {
-    "prebuild": "rimraf dist/",
-    "build": "babel --verbose --out-dir dist src",
-    "fix": "run-s -s fix:js fix:md fix:pkg",
+    "build": "rimraf dist/ && babel --verbose --out-dir dist src",
+    "fix": "npm run -s fix:js && npm run -s fix:md && npm run -s fix:pkg",
     "fix:js": "npm run -s lint:js -- --fix",
     "fix:md": "npm run -s lint:md -- --fix",
     "fix:pkg": "npm pkg fix && sort-package-json",
-    "lint": "run-s -s lint:git lint:js lint:md",
+    "lint": "npm run -s lint:git && npm run -s lint:js && npm run -s lint:md && npm run -s lint:pkg",
     "lint:git": "commitlint --from origin/main --to HEAD",
     "lint:js": "eslint",
     "lint:md": "markdownlint . --ignore-path .gitignore",
     "lint:pkg": "sort-package-json --check",
-    "pretest": "rimraf test/.temp/",
-    "test": "run-s -s lint test:unit",
-    "test:unit": "nyc mocha"
+    "test": "npm run -s lint && npm run -s test:unit",
+    "test:unit": "rimraf test/unit/.temp/ && nyc mocha"
   },
   "dependencies": {
     "chalk": "^4",
@@ -62,7 +60,6 @@
     "eslint": "^10",
     "markdownlint-cli": "^0.50",
     "mocha": "^12",
-    "npm-run-all": "^4",
     "nyc": "^18",
     "rimraf": "^6",
     "semantic-release": "^26",
