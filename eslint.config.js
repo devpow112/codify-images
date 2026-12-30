@@ -1,9 +1,9 @@
 import { nodeConfigs, testNodeConfigs } from '@devpow112/eslint-config';
 import { defineConfig } from 'eslint/config';
-import { fileURLToPath } from 'node:url';
 import { includeIgnoreFile } from '@eslint/compat';
+import { join } from 'node:path';
 
-const gitignorePath = fileURLToPath(new URL('.gitignore', import.meta.url));
+const gitignorePath = join(import.meta.dirname, '.gitignore');
 
 export default defineConfig([
   includeIgnoreFile(gitignorePath),
