@@ -40,3 +40,16 @@ export class InvalidSvgModeError extends CodifyError {
     this.name = this.constructor.name;
   }
 }
+
+export class DuplicateNameError extends CodifyError {
+  constructor(name, path, existingPath, reason) {
+    const message =
+      `'${path}' and '${existingPath}' both map to export '${name}'`;
+
+    super(reason ? `${message} (${reason})` : message, 'duplicateNameError');
+
+    Error.captureStackTrace(this, this.constructor);
+
+    this.name = this.constructor.name;
+  }
+}
