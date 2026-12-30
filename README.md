@@ -29,7 +29,7 @@ import { codifyImages, codifyImagesSync } from 'codify-images';
 const options = {
   svgMode: 'base64',
   ignoreUnsupportedTypes: true,
-  log: (name, path) => {...}
+  log: (path, name) => {...}
 };
 let images = await codifyImages('path/to/assets', options); // asynchronous
 
@@ -61,7 +61,7 @@ const images = {
   simply skipped instead of throwing an `UnsupportedTypeError` error. The
   default for this setting is `true`.
 * `log`: This allows you to add a custom logger that will be called after each
-  file is processed. The callback provides the arguments `name` and `path`.
+  file is processed. The callback provides the arguments `path` and `name`.
 
 ### CLI
 
