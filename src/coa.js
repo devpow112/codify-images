@@ -80,8 +80,7 @@ const generate = options => {
 
   const keys = Object.keys(images);
 
-  for (const index in keys) {
-    const key = keys[index];
+  for (const [index, key] of keys.entries()) {
     const data = images[key];
 
     output += generateLine(key, data, options);
