@@ -1,0 +1,8 @@
+.nyc_output/
+.vscode/
+coverage/
+debug.log
+dist/
+generated/
+node_modules/
+test/**/.temp/
