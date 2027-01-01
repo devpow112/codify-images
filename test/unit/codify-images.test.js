@@ -10,9 +10,21 @@ import { codifyImages, codifyImagesSync } from '../../src/codify-images.js';
 import { describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 
-const { InvalidPathError, InvalidSvgModeError, UnsupportedTypeError } = errors;
+const {
+  InvalidOptimizeSvgError,
+  InvalidPathError,
+  InvalidSvgModeError,
+  UnsupportedTypeError
+} = errors;
 const invalidAssetPath = 'not a path';
 const invalidOptions = 'not options';
+const invalidOptimizeSvgValues = [
+  'not valid',
+  123,
+  null,
+  [],
+  { datauri: 'base64' }
+];
 
 describe('codify-images', () => {
   describe('async', () => {
@@ -28,7 +40,25 @@ describe('codify-images', () => {
 
             verifyImages(images, mode);
           });
+
+          it(`mode '${mode}' optimized`, async () => {
+            const images = await codifyImages(
+              assetsPath,
+              { optimizeSvg: true, svgMode: mode }
+            );
+
+            verifyImages(images, mode, { optimized: true });
+          });
         }
+
+        it('treats undefined optimizeSvg as false', async () => {
+          const images = await codifyImages(
+            assetsPath,
+            { optimizeSvg: undefined }
+          );
+
+          verifyImages(images);
+        });
       });
     });
 
@@ -39,6 +69,15 @@ describe('codify-images', () => {
           InvalidSvgModeError
         );
       });
+
+      for (const value of invalidOptimizeSvgValues) {
+        it(`with invalid optimizeSvg (${JSON.stringify(value)})`, async () => {
+          await assert.rejects(
+            codifyImages(assetsPath, { optimizeSvg: value }),
+            InvalidOptimizeSvgError
+          );
+        });
+      }
 
       it('with invalid path', async () => {
         await assert.rejects(
@@ -67,10 +106,16 @@ describe('codify-images', () => {
     });
 
     it('does not modify options', async () => {
-      const options = { svgMode: 'uri' };
+      const optimizeSvg = { datauri: undefined, multipass: true };
+      const options = { optimizeSvg, svgMode: 'uri' };
+      const images = await codifyImages(assetsPath, options);
 
-      verifyImages(await codifyImages(assetsPath, options), 'uri');
-      assert.deepEqual(options, { svgMode: 'uri' });
+      verifyImages(images, 'uri', { optimized: true });
+      assert.deepEqual(
+        options,
+        { optimizeSvg: { datauri: undefined, multipass: true }, svgMode: 'uri' }
+      );
+      assert.deepEqual(optimizeSvg, { datauri: undefined, multipass: true });
     });
 
     it('orders images by file name', async () => {
@@ -88,10 +133,28 @@ describe('codify-images', () => {
 
       describe('with svg', () => {
         for (const mode of svgModes) {
-          it(`mode '${mode}'`, async () => {
+          it(`mode '${mode}'`, () => {
             verifyImages(codifyImagesSync(assetsPath, { svgMode: mode }), mode);
           });
+
+          it(`mode '${mode}' optimized`, () => {
+            const images = codifyImagesSync(
+              assetsPath,
+              { optimizeSvg: true, svgMode: mode }
+            );
+
+            verifyImages(images, mode, { optimized: true });
+          });
         }
+
+        it('treats undefined optimizeSvg as false', () => {
+          const images = codifyImagesSync(
+            assetsPath,
+            { optimizeSvg: undefined }
+          );
+
+          verifyImages(images);
+        });
       });
     });
 
@@ -102,6 +165,15 @@ describe('codify-images', () => {
           InvalidSvgModeError
         );
       });
+
+      for (const value of invalidOptimizeSvgValues) {
+        it(`with invalid optimizeSvg (${JSON.stringify(value)})`, () => {
+          assert.throws(
+            () => codifyImagesSync(assetsPath, { optimizeSvg: value }),
+            InvalidOptimizeSvgError
+          );
+        });
+      }
 
       it('with invalid path', () => {
         assert.throws(
@@ -130,10 +202,16 @@ describe('codify-images', () => {
     });
 
     it('does not modify options', () => {
-      const options = { svgMode: 'uri' };
+      const optimizeSvg = { multipass: true };
+      const options = { optimizeSvg, svgMode: 'uri' };
+      const images = codifyImagesSync(assetsPath, options);
 
-      verifyImages(codifyImagesSync(assetsPath, options), 'uri');
-      assert.deepEqual(options, { svgMode: 'uri' });
+      verifyImages(images, 'uri', { optimized: true });
+      assert.deepEqual(
+        options,
+        { optimizeSvg: { multipass: true }, svgMode: 'uri' }
+      );
+      assert.deepEqual(optimizeSvg, { multipass: true });
     });
 
     it('orders images by file name', () => {

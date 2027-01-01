@@ -98,7 +98,11 @@ const validate = async options => {
 
   const images = await import(pathToFileURL(outputFilePath).href);
 
-  verifyImages(es === 5 ? images.default : images, options.svgMode);
+  verifyImages(
+    es === 5 ? images.default : images,
+    options.svgMode,
+    { optimized: options.optimized === true }
+  );
 };
 
 const generate = async options => {
@@ -135,6 +139,22 @@ describe('coa', () => {
         it(option.argsString, async () => {
           await generate(option);
         });
+      }
+    });
+
+    describe('with --optimize-svg', () => {
+      for (const es of [5, 6]) {
+        for (const svgMode of svgModes) {
+          it(`--es ${es} --svg-mode ${svgMode} --optimize-svg`, async () => {
+            await generate({
+              output: `optimized/${es}/${svgMode}`,
+              args: ['--es', es, '--svg-mode', svgMode, '--optimize-svg'],
+              es,
+              svgMode,
+              optimized: true
+            });
+          });
+        }
       }
     });
 

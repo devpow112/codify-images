@@ -96,7 +96,11 @@ const generate = options => {
   let output = generateStart(options);
   const images = codifyImagesSync(
     options.input,
-    { log: logProcessed, svgMode: options.svgMode }
+    {
+      log: logProcessed,
+      optimizeSvg: options.optimizeSvg,
+      svgMode: options.svgMode
+    }
   );
 
   const keys = Object.keys(images);
@@ -228,6 +232,11 @@ export const setUpProgram = program => {
       new Option('-s, --svg-mode <mode>', 'output mode to use for SVG images')
         .choices(['base64', 'uri', 'mini', 'mini-srcset'])
         .default('base64')
+    )
+    .option(
+      '--optimize-svg',
+      'optimize SVG images with SVGO',
+      false
     )
     .action((input, opts) => {
       if (opts.output === 'generated') {
