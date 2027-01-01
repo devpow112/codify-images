@@ -2,14 +2,17 @@ import * as errors from './errors.js';
 import { basename, extname, join, resolve as resolvePath } from 'node:path';
 import { readdirSync, readFileSync } from 'node:fs';
 import camelCase from 'lodash/camelCase.js';
+import { optimize } from 'svgo';
 import svgToMiniDataURI from 'mini-svg-data-uri';
 
 export * from './errors.js';
 
 const {
   DuplicateNameError,
+  InvalidOptimizeSvgError,
   InvalidPathError,
   InvalidSvgModeError,
+  SvgOptimizationError,
   UnsupportedTypeError
 } = errors;
 
@@ -75,10 +78,57 @@ const isSupported = extension => {
   return supportedMimeTypes[extension] !== undefined;
 };
 
+const eofMarker = 'codify-images-eof';
+const validateSvgPlugin = {
+  name: 'validate-svg',
+  fn: root => {
+    const last = root.children.at(-1);
+    const hasEof = last?.type === 'comment' && last.value === eofMarker;
+    const hasSvg = root.children.some(
+      node => node.type === 'element' && node.name === 'svg'
+    );
+
+    if (!hasEof || !hasSvg) {
+      throw new Error('Invalid SVG document');
+    }
+  }
+};
+
+const optimizeSvg = (path, source, options) => {
+  const config = isObject(options.optimizeSvg) ?
+    { ...options.optimizeSvg, path } :
+    { path };
+
+  try {
+    optimize(`${source}<!--${eofMarker}-->`, {
+      path,
+      plugins: [validateSvgPlugin]
+    });
+
+    return optimize(source, config).data;
+  } catch (err) {
+    throw new SvgOptimizationError(path, err);
+  }
+};
+
+const readImageSource = (path, format, isSvg, options) => {
+  if (!isSvg || !options.optimizeSvg) {
+    return readFileSync(path, format);
+  }
+
+  const optimized = optimizeSvg(path, readFileSync(path, 'utf-8'), options);
+
+  return format === 'base64' ?
+    Buffer.from(optimized, 'utf-8').toString('base64') :
+    optimized;
+};
+
 const getImageDataUri = (path, mime, isSvg, options) => {
   const encoding = getEncoding(isSvg, options);
   const format = getFormat(encoding);
-  const source = sanitizeFileData(readFileSync(path, format));
+  const source = sanitizeFileData(
+    readImageSource(path, format, isSvg, options)
+  );
 
   return buildDataUri(source, mime, encoding);
 };
@@ -182,6 +232,19 @@ const sanitizeOptions = options => {
     sanitized.svgMode = 'base64';
   } else if (!svgModes.includes(sanitized.svgMode)) {
     throw new InvalidSvgModeError(sanitized.svgMode);
+  }
+
+  if (!Object.hasOwn(sanitized, 'optimizeSvg') ||
+    sanitized.optimizeSvg === undefined) {
+    sanitized.optimizeSvg = false;
+  } else if (isObject(sanitized.optimizeSvg)) {
+    if (sanitized.optimizeSvg.datauri !== undefined) {
+      throw new InvalidOptimizeSvgError('datauri', 'use svgMode instead');
+    }
+
+    sanitized.optimizeSvg = { ...sanitized.optimizeSvg };
+  } else if (typeof sanitized.optimizeSvg !== 'boolean') {
+    throw new InvalidOptimizeSvgError(sanitized.optimizeSvg);
   }
 
   return sanitized;

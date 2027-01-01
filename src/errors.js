@@ -53,3 +53,30 @@ export class DuplicateNameError extends CodifyError {
     this.name = this.constructor.name;
   }
 }
+
+export class InvalidOptimizeSvgError extends CodifyError {
+  constructor(value, reason) {
+    const option = String(value);
+    const detail = reason ?? 'must be a boolean or an object';
+
+    super(
+      `SVG optimize option '${option}' is not valid (${detail})`,
+      'invalidOptimizeSvgError'
+    );
+
+    Error.captureStackTrace(this, this.constructor);
+
+    this.name = this.constructor.name;
+  }
+}
+
+export class SvgOptimizationError extends CodifyError {
+  constructor(path, nestedError) {
+    super(`Failed to optimize SVG '${path}'`, 'svgOptimizationError');
+
+    Error.captureStackTrace(this, this.constructor);
+
+    this.name = this.constructor.name;
+    this.nestedError = nestedError;
+  }
+}

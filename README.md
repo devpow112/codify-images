@@ -28,6 +28,7 @@ import { codifyImages, codifyImagesSync } from 'codify-images';
 
 const options = {
   svgMode: 'base64',
+  optimizeSvg: false,
   ignoreUnsupportedTypes: true,
   log: (path, name) => {...}
 };
@@ -57,6 +58,10 @@ const images = {
   the highest compatibility with different use cases. For more info related to
   the `mini` and `mini-srcset` modes please consult the [Mini SVG Data] package
   documentation.
+* `optimizeSvg`: Allows you to optimize SVG images with [SVGO] before encoding
+  them. Pass `true` to optimize with SVGO defaults, or pass an [SVGO]
+  configuration object to customize optimization plugins (`datauri` is not
+  supported; use `svgMode` instead). The default for this setting is `false`.
 * `ignoreUnsupportedTypes`: This will allow files of unsupported types to be
   simply skipped instead of throwing an `UnsupportedTypeError` error. The
   default for this setting is `true`.
@@ -72,8 +77,9 @@ const images = {
 #### Errors
 
 The error classes thrown by the library (`DuplicateNameError`,
-`InvalidPathError`, `InvalidSvgModeError` and `UnsupportedTypeError`) are
-exported so they can be checked with `instanceof`.
+`InvalidOptimizeSvgError`, `InvalidPathError`, `InvalidSvgModeError`,
+`SvgOptimizationError` and `UnsupportedTypeError`) are exported so they can be
+checked with `instanceof`.
 
 ```js
 import { codifyImages, UnsupportedTypeError } from 'codify-images';
@@ -109,6 +115,7 @@ Options:
   -t, --indent-type <type>    type of indent to output (choices: "tab", "space", default: "tab")
   -s, --svg-mode <mode>       output mode to use for SVG images
                               (choices: "base64", "uri", "mini", "mini-srcset", default: "base64")
+  --optimize-svg              optimize SVG images with SVGO (default: false)
   -h, --help                  display help for command
 ```
 
@@ -195,3 +202,4 @@ npm run fix:pkg
 [Coverage Badge]: https://img.shields.io/coveralls/github/devpow112/codify-images/main?label=Coverage
 [Coverage Report]: https://coveralls.io/github/devpow112/codify-images?branch=main
 [Mini SVG Data]: https://www.npmjs.com/package/mini-svg-data-uri
+[SVGO]: https://www.npmjs.com/package/svgo
